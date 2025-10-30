@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscador de GIFs - Giphy API</title>
+
+  <style>
+    /* ---------- ESTILOS GENERALES ---------- */
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      padding: 20px;
+    }
+
+    h1 {
+      color: #00ff99;
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+
+    .buscador {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      width: 90%;
+      max-width: 700px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #00ff99;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #00cc7a;
+    }
+
+    /* ---------- CONTENEDOR DE RESULTADOS ---------- */
+    #resultados {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      width: 90%;
+      max-width: 1000px;
+      margin-bottom: 30px;
+    }
+
+    img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s;
+    }
+
+    img:hover {
+      transform: scale(1.05);
+    }
+
+    /* ---------- PAGINACIÓN ---------- */
+    .paginacion {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .paginacion button {
+      background: #00ff99;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .paginacion button:hover {
+      background: #00cc7a;
+    }
+
+    /* ---------- RESPONSIVE (para móviles) ---------- */
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      input {
+        width: 100%;
+      }
+
+      .paginacion {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 Buscador de GIFs</h1>
+  </header>
+
+  <div class="buscador">
+    <input type="text" id="busqueda" placeholder="Escribe un tema (por ejemplo: gatos, memes...)" />
+    <button onclick="buscarGifs(0)">Buscar</button>
+  </div>
+
+  <div id="resultados"></div>
+
+  <div class="paginacion" id="paginacion">
+    <button onclick="anteriorPagina()">⬅️ Anterior</button>
+    <button onclick="siguientePagina()">Siguiente ➡️</button>
+  </div>
+
+  <script>
+    const apiKey = "cbgOZoewz8RS2BaV52hoMoQuHbRlEgPH"; // Tu API key
+    let pagina = 0;
+    const limite = 12;
+    let terminoActual = "";
+
+    async function buscarGifs(offset = 0) {
+      const query = document.getElementById("busqueda").value.trim();
+      const resultados = document.getElementById("resultados");
+      resultados.innerHTML = "";
+
+      if (query) terminoActual = query;
+
+      if (!terminoActual) {
+        resultados.innerHTML = "<p>Por favor escribe una palabra para buscar.</p>";
+        return;
+      }
+
+      const url = `https://api.giphy.com/v1/gifs/search?api_key=${apiKey}&q=${encodeURIComponent(
+        terminoActual
+      )}&limit=${limite}&offset=${offset}`;
+
+      try {
+        const respuesta = await fetch(url);
+        const datos = await respuesta.json();
+
+        if (datos.data.length === 0) {
+          resultados.innerHTML = "<p>No se encontraron GIFs 😢</p>";
+          return;
+        }
+
+        datos.data.forEach((gif) => {
+          const img = document.createElement("img");
+          img.src = gif.images.fixed_height.url;
+          resultados.appendChild(img);
+        });
+      } catch (error) {
+        resultados.innerHTML = "<p>Ocurrió un error al obtener los GIFs.</p>";
+        console.error(error);
+      }
+    }
+
+    function siguientePagina() {
+      pagina += limite;
+      buscarGifs(pagina);
+    }
+
+    function anteriorPagina() {
+      if (pagina >= limite) {
+        pagina -= limite;
+        buscarGifs(pagina);
+      }
+    }
+  </script>
+</body>
+</html>
